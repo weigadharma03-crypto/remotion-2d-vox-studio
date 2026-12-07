@@ -1,0 +1,13 @@
+import express from 'express';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {bundle} from '@remotion/bundler';
+import {getCompositions,renderMedia} from '@remotion/renderer';
+const __dirname=path.dirname(fileURLToPath(import.meta.url));
+const app=express();app.use(express.json({limit:'2mb'}));
+const outDir=path.join(__dirname,'public','renders');await fs.mkdir(outDir,{recursive:true});
+let serveUrl;
+app.post('/api/render',async(req,res)=>{try{const {title='Explainer 2D',scenes=[],format='9:16',duration=60}=req.body||{};if(!Array.isArray(scenes)||!scenes.length)return res.status(400).json({error:'Tambahkan minimal satu adegan.'});const width=format==='16:9'?1920:1080,height=format==='16:9'?1080:1920;const fps=30,durationInFrames=Math.max(1,Math.min(180,duration))*fps;serveUrl ||= await bundle({entryPoint:path.join(__dirname,'src','remotion','index.tsx')});const compositions=await getCompositions(serveUrl,{inputProps:{title,scenes,accent:'#39D7C5'}});const composition={...compositions.find(c=>c.id==='VoxExplainer'),width,height,durationInFrames,fps};const file='vox-'+Date.now()+'.mp4';await renderMedia({composition,serveUrl,codec:'h264',outputLocation:path.join(outDir,file),inputProps:{title,scenes,accent:'#39D7C5'},imageFormat:'jpeg',pixelFormat:'yuv420p'});res.json({url:'/renders/'+file});}catch(error){console.error(error);res.status(500).json({error:error instanceof Error?error.message:'Gagal membuat video.'});}});
+app.use('/renders',express.static(outDir));app.use(express.static(path.join(__dirname,'dist')));app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'dist','index.html')));
+const port=process.env.PORT||10000;app.listen(port,'0.0.0.0',()=>console.log('Remotion 2D Studio running on '+port));
