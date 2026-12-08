@@ -66,57 +66,54 @@ const SunsetArt:React.FC<{index:number;f:number}> = ({index,f})=>{
  </svg>;
 };
 const FlightArt:React.FC<{index:number;f:number}> = ({index,f})=>{
- const planeX=interpolate(f,[0,35,85,149],[-180,80,280,520],clamp);
- const bob=Math.sin(f/9)*12;
- const ink='#263B35',paper='#F3E7CF',rust='#C85B3C',gold='#E6B64D',sage='#78917A',sky='#B8CFCE';
+ const ink='#20352F',paper='#F4EBD8',rust='#C85B3C',gold='#E5B85C',sage='#829985',blue='#507C91';
+ const move=interpolate(f,[0,149],[0,-240],clamp),dash=-f*6,bob=Math.sin(f/7)*8;
+ const plane=(x:number,y:number,s=1)=><g transform={"translate("+x+" "+y+") scale("+s+")"}>
+  <path d="M-310 0Q-240-24-150-22L185-15Q270-8 340 20L380 42 335 60Q260 70 175 58L-190 48Q-270 44-310 20Z" fill={paper} stroke={ink} strokeWidth="11"/>
+  <path d="M-20 0L90-145 125-140 70 20Z" fill={rust} stroke={ink} strokeWidth="9"/>
+  <path d="M-15 45L90 170 125 162 65 48Z" fill={gold} stroke={ink} strokeWidth="9"/>
+  <path d="M-230-12L-295-88-270-95-190-20Z" fill={gold} stroke={ink} strokeWidth="8"/>
+  <path d="M-210 43L-278 105-285 90-225 28Z" fill={rust} stroke={ink} strokeWidth="8"/>
+  <path d="M-170-3Q-20-22 135-2" fill="none" stroke={blue} strokeWidth="5"/>
+  {[-130,-90,-50,-10,30,70,110].map((v,i)=><circle key={i} cx={v} cy="10" r="5" fill={ink}/>)}
+ </g>;
  return <svg viewBox="0 0 1080 850" width="100%" height="100%">
-  <defs><pattern id="papergrain" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M4 9l5-2m13 21 7-3M30 7l3 1" stroke={ink} strokeWidth="2" opacity=".12"/></pattern></defs>
-  <rect width="1080" height="850" fill={index===8?ink:paper}/>
-  <rect width="1080" height="850" fill="url(#papergrain)"/>
-  {index===0||index===1?<g>
-   <g transform={`translate(${interpolate(f,[0,149],[90,-120],clamp)} 0)`} opacity=".62">
-    <path d="M90 170q55-48 110 0q40-35 80 0h-190M690 245q50-42 100 0q42-32 82 0H690" fill="none" stroke="#FFF9E9" strokeWidth="17" strokeLinecap="round"/>
-    <path d="M220 265q35-28 70 0h-70M850 135q38-30 76 0h-76" fill="none" stroke="#FFF9E9" strokeWidth="10" strokeLinecap="round"/>
-   </g>
-   <path d="M0 610Q180 540 360 610T720 610T1080 610V850H0Z" fill={sage} opacity=".55"/>
-   <path d="M-40 500Q180 430 360 500T760 500T1120 500" fill="none" stroke={sky} strokeWidth="10" strokeDasharray="20 22" strokeDashoffset={-f*3.5}/>
-   <g opacity=".7" transform={`translate(${interpolate(f,[0,149],[0,-210],clamp)} 0)`}>
-    {Array.from({length:7},(_,i)=><path key={i} d={`M${650+i*95} ${360+(i%3)*65}h${48+(i%2)*24}`} stroke={rust} strokeWidth="7" strokeLinecap="round"/>)}
-   </g>
-   <g transform={`translate(${planeX} ${330+bob}) rotate(-5 300 180)`}>
-    <path d="M70 180Q210 140 390 165L500 190 390 215Q210 235 70 195Z" fill={paper} stroke={ink} strokeWidth="12"/>
-    <path d="M240 170L330 50 365 55 325 180M250 205L350 300 380 292 325 195" fill={rust} stroke={ink} strokeWidth="10"/>
-    <path d="M105 175L60 115 95 110 175 170" fill={gold} stroke={ink} strokeWidth="9"/>
-    <circle cx="195" cy="184" r="10" fill={ink}/><circle cx="230" cy="184" r="10" fill={ink}/>
-    <path d="M490 190h65" stroke={rust} strokeWidth="12" strokeLinecap="round"/>
-   </g>
-   <text x="540" y="740" textAnchor="middle" fill={ink} fontSize="38" fontWeight="900">GAYA ANGKAT • LIFT</text>
-  </g>:null}
-  {index===2||index===3?<g>
-   <path d="M80 440Q270 260 500 360T1000 330" fill="none" stroke={sage} strokeWidth="5" strokeDasharray="12 16"/>
-   <path d="M110 270Q320 100 550 250T990 220" fill="none" stroke={rust} strokeWidth="12" strokeLinecap="round"/>
-   <path d="M110 590Q320 720 550 580T990 620" fill="none" stroke={gold} strokeWidth="12" strokeLinecap="round"/>
-   <g transform="translate(300 370) rotate(-7)"><path d="M0 60Q210 0 500 70L580 100 500 130Q210 175 0 90Z" fill={paper} stroke={ink} strokeWidth="12"/><path d="M200 65L330 -55 370 -50 310 80" fill={rust} stroke={ink} strokeWidth="10"/></g>
-   <path d="M500 230V90m-25 30 25-30 25 30" stroke={rust} strokeWidth="18" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-   <path d="M600 570V720m-25-30 25 30 25-30" stroke={gold} strokeWidth="18" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-   <text x="540" y="790" textAnchor="middle" fill={ink} fontSize="34" fontWeight="900">ALIRAN UDARA DISEKITAR SAYAP</text>
-  </g>:null}
-  {index===4||index===5?<g>
-   <path d="M80 410Q270 280 520 410T1000 400" fill="none" stroke={sage} strokeWidth="8" strokeDasharray="18 14"/>
-   <path d="M80 480Q270 610 520 480T1000 490" fill="none" stroke={rust} strokeWidth="8" strokeDasharray="18 14"/>
-   <g transform="translate(270 360)"><path d="M0 90Q250 5 560 85L620 115 560 145Q250 200 0 110Z" fill={gold} stroke={ink} strokeWidth="12"/><path d="M250 75L390 -55 430 -50 365 95" fill={rust} stroke={ink} strokeWidth="10"/></g>
-   <path d="M540 210V80m-28 34 28-34 28 34" stroke={rust} strokeWidth="18" fill="none" strokeLinecap="round"/>
-   <path d="M540 610V760m-28-34 28 34 28-34" stroke={gold} strokeWidth="18" fill="none" strokeLinecap="round"/>
-   <text x="540" y="790" textAnchor="middle" fill={ink} fontSize="38" fontWeight="1000">LIFT MELAWAN BERAT</text>
-  </g>:null}
-  {index===6||index===7?<g>
-   <circle cx="540" cy="400" r="230" fill={sky} stroke={ink} strokeWidth="10"/>
-   <path d="M330 470Q520 280 740 440" fill="none" stroke={sage} strokeWidth="28" strokeLinecap="round"/>
-   <path d="M260 360L820 360" stroke={rust} strokeWidth="12" strokeDasharray="18 14"/>
-   <g transform="translate(300 360)"><path d="M0 50Q200 0 470 40L540 70 470 100Q200 145 0 70Z" fill={paper} stroke={ink} strokeWidth="12"/><path d="M220 40L330 -70 370 -65 320 55" fill={gold} stroke={ink} strokeWidth="10"/></g>
-   <text x="540" y="730" textAnchor="middle" fill={ink} fontSize="38" fontWeight="900">NEWTON + BERNOULLI</text>
-  </g>:null}
-  {index===8?<g><circle cx="540" cy="390" r={interpolate(f,[0,60],[100,300],clamp)} fill="none" stroke={gold} strokeWidth="18"/><text x="540" y="410" textAnchor="middle" fill={paper} fontSize="112" fontWeight="1000">IPA KILAT</text><text x="540" y="520" textAnchor="middle" fill={gold} fontSize="42" fontWeight="900">SAINS DI SEKITAR KITA</text></g>:null}
+  <defs><pattern id="flightPaper" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M4 8l5-2m13 21 7-3M30 7l3 1" stroke={ink} strokeWidth="1.5" opacity=".13"/></pattern><linearGradient id="flightBg" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#DDE8DE"/><stop offset="1" stopColor={paper}/></linearGradient></defs>
+  <rect width="1080" height="850" fill={index===8?ink:'url(#flightBg)'}/><rect width="1080" height="850" fill="url(#flightPaper)"/>
+  {(index===0||index===1)&&<g>
+   <circle cx="875" cy="170" r="105" fill={gold} opacity=".22"/>
+   <g transform={"translate("+move+" 0)"} fill="none" stroke="#FFFDF4" strokeWidth="17" strokeLinecap="round"><path d="M120 180q48-48 96 0q40-38 80 0H120M700 270q48-48 96 0q40-38 80 0H700"/></g>
+   <path d="M0 640Q220 560 430 640T850 635T1080 630V850H0Z" fill={sage} opacity=".42"/>
+   <g transform={"translate(110 "+(330+bob)+") rotate(-5)"}>{plane(300,0,1.08)}</g>
+   {Array.from({length:7},(_,i)=><path key={i} d={"M"+(25+i*30)+" "+(430+i*18)+"h"+(55+i*7)} stroke={rust} strokeWidth="5" strokeLinecap="round" opacity=".55"/>)}
+   <rect x="70" y="690" width="940" height="78" rx="20" fill={ink}/><text x="540" y="740" textAnchor="middle" fill={paper} fontSize="34" fontWeight="900">SAYAP MENGUBAH ALIRAN UDARA</text>
+  </g>}
+  {(index===2||index===3)&&<g>
+   <text x="540" y="120" textAnchor="middle" fill={ink} fontSize="46" fontWeight="1000">ALIRAN UDARA DI SEKITAR SAYAP</text>
+   {[230,290,350,410,470,530,590].map((y,i)=><path key={i} d={"M-40 "+y+" C180 "+(y-80)+" 300 "+(y+65)+" 520 "+(y-15)+" S850 "+(y-55)+" 1120 "+y} fill="none" stroke={i<3?blue:rust} strokeWidth="8" strokeDasharray="18 17" strokeDashoffset={dash}/>)}
+   <path d="M130 430Q350 245 690 375Q830 425 960 455Q760 520 590 510Q330 500 130 430Z" fill={gold} stroke={ink} strokeWidth="13"/>
+   <path d="M130 430Q400 320 690 375" fill="none" stroke={paper} strokeWidth="9"/>
+   <path d="M540 270V170m-28 34 28-34 28 34" stroke={rust} strokeWidth="17" fill="none" strokeLinecap="round"/><text x="590" y="205" fill={rust} fontSize="35" fontWeight="900">ALIRAN ATAS</text>
+   <path d="M540 580V700m-28-34 28 34 28-34" stroke={blue} strokeWidth="17" fill="none" strokeLinecap="round"/><text x="590" y="675" fill={blue} fontSize="35" fontWeight="900">UDARA DIBELOKKAN</text>
+  </g>}
+  {(index===4||index===5)&&<g>
+   <text x="540" y="115" textAnchor="middle" fill={ink} fontSize="47" fontWeight="1000">GAYA ANGKAT PADA SAYAP</text>
+   <path d="M130 430Q350 245 690 375Q830 425 960 455Q760 520 590 510Q330 500 130 430Z" fill={gold} stroke={ink} strokeWidth="13"/>
+   {[285,585].map((y,i)=><path key={i} d={"M-30 "+y+" C200 "+(y-70)+" 340 "+(y+55)+" 560 "+y+" S860 "+(y-50)+" 1110 "+y} fill="none" stroke={i===0?rust:blue} strokeWidth="9" strokeDasharray="20 15" strokeDashoffset={dash}/>)}
+   <path d="M540 390V180m-34 42 34-42 34 42" stroke={rust} strokeWidth="22" fill="none" strokeLinecap="round"/><text x="595" y="220" fill={rust} fontSize="48" fontWeight="1000">LIFT ↑</text>
+   <path d="M540 540V730m-34-42 34 42 34-42" stroke={blue} strokeWidth="22" fill="none" strokeLinecap="round"/><text x="595" y="700" fill={blue} fontSize="42" fontWeight="1000">REAKSI UDARA ↓</text>
+   <rect x="90" y="760" width="900" height="54" rx="16" fill={ink}/><text x="540" y="797" textAnchor="middle" fill={paper} fontSize="27" fontWeight="900">SAYAP MEMBELOKKAN UDARA KE BAWAH</text>
+  </g>}
+  {(index===6||index===7)&&<g>
+   <text x="540" y="110" textAnchor="middle" fill={ink} fontSize="48" fontWeight="1000">EMPAT GAYA PADA PESAWAT</text>
+   <g transform={"translate(540 "+(410+bob)+") rotate(-3)"}>{plane(0,0,.85)}</g>
+   <path d="M540 350V155m-30 38 30-38 30 38" stroke={rust} strokeWidth="19" fill="none"/><text x="590" y="185" fill={rust} fontSize="39" fontWeight="1000">LIFT</text>
+   <path d="M540 480V685m-30-38 30 38 30-38" stroke={blue} strokeWidth="19" fill="none"/><text x="590" y="675" fill={blue} fontSize="39" fontWeight="1000">WEIGHT</text>
+   <path d="M270 410H75m38-30-38 30 38 30" stroke={sage} strokeWidth="19" fill="none"/><text x="90" y="350" fill={sage} fontSize="35" fontWeight="1000">DRAG</text>
+   <path d="M810 410H1005m-38-30 38 30-38 30" stroke={rust} strokeWidth="19" fill="none"/><text x="835" y="350" fill={rust} fontSize="35" fontWeight="1000">THRUST</text>
+   <rect x="180" y="750" width="720" height="60" rx="18" fill={ink}/><text x="540" y="790" textAnchor="middle" fill={paper} fontSize="28" fontWeight="900">TERBANG STABIL: GAYA SEIMBANG</text>
+  </g>}
+  {index===8&&<g><circle cx="540" cy="390" r={interpolate(f,[0,60],[100,310],clamp)} fill="none" stroke={gold} strokeWidth="18"/><text x="540" y="410" textAnchor="middle" fill={paper} fontSize="112" fontWeight="1000">IPA KILAT</text><text x="540" y="520" textAnchor="middle" fill={gold} fontSize="42" fontWeight="900">SAINS DI SEKITAR KITA</text></g>}
  </svg>;
 };
 const SceneArt:React.FC<{index:number;f:number}> = ({index,f})=>{
