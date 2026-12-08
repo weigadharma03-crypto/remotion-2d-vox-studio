@@ -120,6 +120,13 @@ export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal})=>{
   <AbsoluteFill style={{transform:`scale(${zoom}) translateX(${pan}px)`,transformOrigin:'center center'}}>
    <SceneArt index={idx} f={local}/>
   </AbsoluteFill>
+  <div style={{position:'absolute',inset:0,zIndex:2,pointerEvents:'none',overflow:'hidden'}}>
+   <div style={{position:'absolute',inset:0,width:interpolate(local,[0,8,22],[0,115,0],clamp)+'%',background:'linear-gradient(90deg,rgba(242,107,79,.92),rgba(242,107,79,.18))',mixBlendMode:'screen'}}/>
+  </div>
+  <div style={{position:'absolute',top:92,right:58,zIndex:4,display:'flex',alignItems:'center',gap:9,opacity:.85}}>
+   <div style={{width:34,height:4,background:idx===8?orange:teal,borderRadius:8}}/>
+   <span style={{fontFamily:'Arial,sans-serif',fontSize:17,fontWeight:900,letterSpacing:2,color:idx===8?cream:ink}}>{String(idx+1).padStart(2,'0')} / {String(list.length).padStart(2,'0')}</span>
+  </div>
   <div style={{position:'absolute',top:52,left:58,right:58,display:'flex',justifyContent:'space-between',alignItems:'center',zIndex:3}}>
    <div style={{...txt(26,idx===8?cream:teal,1000),letterSpacing:4}}>IPA KILAT</div>
    <div style={{...txt(20,idx===8?cream:ink,900),letterSpacing:2}}>FISIKA SMA</div>
