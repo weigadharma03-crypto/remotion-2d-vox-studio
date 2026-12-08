@@ -14,6 +14,6 @@ const sunsetScenes=[
  {title:'LANGIT PUN BERUBAH WARNA',subtitle:'Fenomena alam yang bisa dijelaskan fisika.',caption:'Warna senja juga dipengaruhi debu, aerosol, awan, dan kondisi atmosfer.',visual:'SENJA|ALAM'},
  {title:'IPA KILAT',subtitle:'Sekarang kamu tahu rahasianya!',caption:'Follow IPA Kilat untuk memahami sains di sekitar kita.',visual:'CTA'}
 ];
-const Root:React.FC=()=> <Composition id="VoxExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Tubuh Terdorong ke Depan Saat Mobil Direm?',scenes:defaultScenes,accent:'#25B8AE'}}/>
- <Composition id="SunsetExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Langit Senja Berwarna Merah?',scenes:sunsetScenes,accent:'#F26B4F',theme:'sunset'}}/>;
+const Root:React.FC=()=> <><Composition id="VoxExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Tubuh Terdorong ke Depan Saat Mobil Direm?',scenes:defaultScenes,accent:'#25B8AE'}}/>
+ <Composition id="SunsetExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Langit Senja Berwarna Merah?',scenes:sunsetScenes,accent:'#F26B4F',theme:'sunset'}}/></>;
 registerRoot(Root);
