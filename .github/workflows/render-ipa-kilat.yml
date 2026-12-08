@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/render-ipa-kilat.yml'
       - 'src/remotion/**'
+      - 'src/main.tsx'
+      - 'src/style.css'
+      - 'server.mjs'
       - 'package.json'
   workflow_dispatch:
 jobs:
@@ -20,6 +23,8 @@ jobs:
           node-version: 24
       - name: Install dependencies
         run: npm install
+      - name: Validate studio build
+        run: npm run build
       - name: Ensure browser
         run: npx remotion browser ensure
       - name: Render MP4
@@ -31,4 +36,4 @@ jobs:
         with:
           name: ipa-kilat-hukum-i-newton
           path: out/ipa-kilat-hukum-i-newton.mp4
-          retention-days: 7
+          retention-days: 14
