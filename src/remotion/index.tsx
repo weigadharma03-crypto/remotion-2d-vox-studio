@@ -14,6 +14,18 @@ const sunsetScenes=[
  {title:'LANGIT PUN BERUBAH WARNA',subtitle:'Fenomena alam yang bisa dijelaskan fisika.',caption:'Warna senja juga dipengaruhi debu, aerosol, awan, dan kondisi atmosfer.',visual:'SENJA|ALAM'},
  {title:'IPA KILAT',subtitle:'Sekarang kamu tahu rahasianya!',caption:'Follow IPA Kilat untuk memahami sains di sekitar kita.',visual:'CTA'}
 ];
+
+const flightScenes=[
+ {title:'KOK PESAWAT BISA TERBANG?',subtitle:'Beratnya bisa ratusan ton!',caption:'Bagaimana benda sebesar ini bisa terangkat dan tetap melayang di udara?',visual:'PESAWAT|HOOK'},
+ {title:'RAHASIANYA ADA DI SAYAP',subtitle:'Bentuk sayap membantu menghasilkan gaya angkat.',caption:'Saat pesawat melaju, udara mengalir di sekitar permukaan sayap.',visual:'SAYAP|AIRFLOW'},
+ {title:'UDARA MENGALIR',subtitle:'Sayap mengubah arah aliran udara.',caption:'Bentuk dan sudut serang sayap membuat aliran udara dibelokkan, termasuk ke arah bawah.',visual:'ALIRAN|UDARA'},
+ {title:'TEKANAN IKUT BERPERAN',subtitle:'Perbedaan tekanan dapat muncul di sekitar sayap.',caption:'Dalam kondisi tertentu, tekanan di atas sayap lebih rendah daripada di bawahnya. Ini ikut menyumbang gaya angkat.',visual:'TEKANAN|SAYAP'},
+ {title:'ADA GAYA ANGKAT',subtitle:'Udara memberi gaya ke atas pada sayap.',caption:'Sayap mendorong udara ke bawah, dan udara memberi reaksi gaya ke atas pada sayap.',visual:'AKSI|REAKSI'},
+ {title:'LIFT MELAWAN BERAT',subtitle:'Gaya angkat harus cukup besar.',caption:'Agar pesawat naik, gaya angkat harus lebih besar daripada beratnya. Saat terbang stabil, keduanya seimbang.',visual:'LIFT|BERAT'},
+ {title:'EMPAT GAYA PADA PESAWAT',subtitle:'Lift • Weight • Thrust • Drag',caption:'Gaya dorong melawan hambatan udara. Gaya angkat melawan berat pesawat.',visual:'FOUR|FORCES'},
+ {title:'BUKAN CUMA BENTUK SAYAP',subtitle:'Kecepatan dan sudut serang juga penting.',caption:'Pilot mengatur kecepatan dan sikap pesawat agar gaya-gaya ini bekerja sesuai kebutuhan.',visual:'PILOT|CONTROL'},
+ {title:'IPA KILAT',subtitle:'Sekarang kamu tahu rahasianya!',caption:'Pesawat terbang karena interaksi sayap dan udara menghasilkan gaya angkat. Follow IPA Kilat!',visual:'CTA'}
+];
 const Root:React.FC=()=> <><Composition id="VoxExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Tubuh Terdorong ke Depan Saat Mobil Direm?',scenes:defaultScenes,accent:'#25B8AE'}}/>
- <Composition id="SunsetExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Langit Senja Berwarna Merah?',scenes:sunsetScenes,accent:'#F26B4F',theme:'sunset'}}/></>;
+ <Composition id="SunsetExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Langit Senja Berwarna Merah?',scenes:sunsetScenes,accent:'#F26B4F',theme:'sunset'}}/> <Composition id="FlightExplainer" component={VoxExplainer} durationInFrames={1350} fps={30} width={1080} height={1920} defaultProps={{title:'Kenapa Pesawat Bisa Terbang?',scenes:flightScenes,accent:'#C85B3C',theme:'flight'}}/></>;
 registerRoot(Root);
