@@ -1,4 +1,4 @@
-name: Render IPA Kilat - Langit Senja
+name: Render IPA Kilat - Pesawat
 on:
   push:
     branches: [main]
@@ -30,10 +30,10 @@ jobs:
       - name: Render MP4
         run: |
           mkdir -p out
-          npx remotion render src/remotion/index.tsx SunsetExplainer out/ipa-kilat-kenapa-langit-senja-merah.mp4 --codec=h264
+          npx remotion render src/remotion/index.tsx FlightExplainer out/ipa-kilat-kenapa-pesawat-bisa-terbang.mp4 --codec=h264
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: ipa-kilat-langit-senja
-          path: out/ipa-kilat-kenapa-langit-senja-merah.mp4
+          name: ipa-kilat-pesawat
+          path: out/ipa-kilat-kenapa-pesawat-bisa-terbang.mp4
           retention-days: 14
