@@ -1,81 +1,117 @@
 import React from 'react';
 import {AbsoluteFill,interpolate,spring,useCurrentFrame,useVideoConfig} from 'remotion';
+
 export type Scene={title:string;subtitle:string;caption:string;visual:string};
 export type VideoProps={title:string;scenes:Scene[];accent:string};
-const cream='#F5F0E6', ink='#10243B', teal='#25B8AE', orange='#F26B4F', blue='#3478C8';
 
-const CarScene:React.FC<{mode:number;frame:number}> = ({mode,frame}) => {
- const move=interpolate(frame,[0,18,45,75,120,149],[0,65,65,65,65,65],{extrapolateRight:'clamp'});
- const stopped=frame>42;
- const shake=stopped?Math.sin(frame*1.8)*2:0;
- return <svg viewBox="0 0 900 500" width="100%" height="100%">
-  <path d="M40 390 H860" stroke={ink} strokeWidth="12" strokeLinecap="round"/>
-  {Array.from({length:8},(_,i)=><path key={i} d={`M${i*130+25} 425 h65`} stroke="#A8B2BD" strokeWidth="8" strokeLinecap="round"/>)}
-  {!stopped&&[0,1,2,3].map(i=><path key={i} d={`M${80+i*65} 230 h75`} stroke={orange} strokeWidth="9" strokeLinecap="round" opacity=".7"/>)}
-  <g transform={`translate(${move+shake} 0)`}>
-   <path d="M150 305 L195 235 Q215 205 270 205 H545 Q590 205 625 250 L690 280 L720 350 H130 Z" fill={teal} stroke={ink} strokeWidth="13" strokeLinejoin="round"/>
-   <path d="M230 235 Q245 220 278 220 H390 V290 H190 Z M410 220 H540 Q570 220 590 255 L610 290 H410 Z" fill="#BDE8E4" stroke={ink} strokeWidth="9"/>
-   <circle cx="245" cy="350" r="48" fill={cream} stroke={ink} strokeWidth="13"/><circle cx="245" cy="350" r="19" fill={blue}/>
-   <circle cx="610" cy="350" r="48" fill={cream} stroke={ink} strokeWidth="13"/><circle cx="610" cy="350" r="19" fill={blue}/>
-   <circle cx="365" cy="265" r="27" fill="#F2B78D" stroke={ink} strokeWidth="8"/>
-   <path d="M338 294 Q360 276 391 297 L407 340 H327 Z" fill={orange} stroke={ink} strokeWidth="8"/>
-   {mode===2&&<path d="M337 292 L404 352" stroke={orange} strokeWidth="13" strokeLinecap="round"/>}
+const C={cream:'#F5F0E6',ink:'#10243B',teal:'#25B8AE',orange:'#F26B4F',blue:'#3478C8',muted:'#718096',pale:'#BDE8E4'};
+const clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
+
+const Car:React.FC<{frame:number;brake?:boolean;belt?:boolean}> = ({frame,brake=false,belt=false})=>{
+ const travel=interpolate(frame,[0,18,38,70],[0,75,75,75],clamp);
+ const braking=frame>28;
+ const bodyShift=braking?interpolate(frame,[28,42,70],[0,26,26],clamp):0;
+ const wheel=interpolate(frame,[0,40],[0,360],{extrapolateRight:'clamp'});
+ return <svg viewBox="0 0 900 510" width="100%" height="100%">
+  <path d="M35 405H865" stroke={C.ink} strokeWidth="12" strokeLinecap="round"/>
+  {Array.from({length:7},(_,i)=><path key={i} d={`M${i*145+20} 440h70`} stroke="#B9B2A5" strokeWidth="8" strokeLinecap="round"/>)}
+  {!braking&&[0,1,2,3].map(i=><path key={i} d={`M${35+i*48} 245h38`} stroke={C.orange} strokeWidth="9" strokeLinecap="round"/>)}
+  <g transform={`translate(${travel} 0)`}>
+   <path d="M135 320 190 235Q208 207 260 207H550Q590 207 628 252L710 292 735 365H115Z" fill={C.teal} stroke={C.ink} strokeWidth="13" strokeLinejoin="round"/>
+   <path d="M225 238Q245 220 278 220H390V290H185Z M410 220H540Q570 220 594 255L620 290H410Z" fill={C.pale} stroke={C.ink} strokeWidth="9"/>
+   <g transform={`rotate(${wheel} 245 365)`}><circle cx="245" cy="365" r="49" fill={C.cream} stroke={C.ink} strokeWidth="13"/><circle cx="245" cy="365" r="18" fill={C.blue}/><path d="M245 318v94M198 365h94" stroke={C.ink} strokeWidth="7"/></g>
+   <g transform={`rotate(${wheel} 620 365)`}><circle cx="620" cy="365" r="49" fill={C.cream} stroke={C.ink} strokeWidth="13"/><circle cx="620" cy="365" r="18" fill={C.blue}/><path d="M620 318v94M573 365h94" stroke={C.ink} strokeWidth="7"/></g>
+   <g transform={`translate(${bodyShift} 0)`}>
+    <circle cx="350" cy="263" r="27" fill="#F2B78D" stroke={C.ink} strokeWidth="8"/>
+    <path d="M322 295Q350 276 382 298L402 350H310Z" fill={C.orange} stroke={C.ink} strokeWidth="8"/>
+    {belt&&<path d="M326 292L390 350" stroke={C.cream} strokeWidth="12" strokeLinecap="round"/>}
+   </g>
   </g>
-  {stopped&&mode<6&&<g><path d="M755 170 l-35 55 M810 185 l-15 60 M855 215 l-5 55" stroke={orange} strokeWidth="13" strokeLinecap="round"/><text x="780" y="135" fontSize="35" fontWeight="900" fill={orange}>REM!</text></g>}
-  {mode===0&&<path d="M120 140 H330" stroke={orange} strokeWidth="13" strokeLinecap="round"/>}
+  {braking&&<g><path d="M770 175l-32 52m80-44-14 58m63-27-5 58" stroke={C.orange} strokeWidth="12" strokeLinecap="round"/><text x="770" y="145" fill={C.orange} fontSize="34" fontWeight="900">REM!</text></g>}
  </svg>;
 };
 
-const MotionVisual:React.FC<{scene:Scene;index:number}> = ({scene,index}) => {
- const f=useCurrentFrame();const p=spring({frame:f,fps:30,config:{damping:13,stiffness:80}});
- if(index===0||index===1||index===4||index===6) return <CarScene mode={index} frame={f}/>;
- if(index===2||index===3) return <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:28,width:'100%'}}>
-  <div style={{fontSize:92,transform:`translateX(${interpolate(f,[0,30],[100,0])}px) rotate(${interpolate(f,[0,30],[-18,0])}deg)`}}>🚗</div>
-  <div style={{fontSize:80,color:orange,fontWeight:1000,transform:`scale(${interpolate(f,[0,18],[0.2,1],{extrapolateRight:'clamp'})})`}}>→</div>
-  <div style={{background:cream,color:ink,borderRadius:30,padding:'34px 28px',fontSize:34,fontWeight:950,textAlign:'center',boxShadow:'0 18px 0 #D6CCBB',transform:`scale(${p}) rotate(${interpolate(f,[0,22],[5,0],{extrapolateRight:'clamp'})}deg)`}}>INERSIA<br/><span style={{fontSize:23,fontWeight:700}}>KECENDERUNGAN MEMPERTAHANKAN GERAK</span></div>
- </div>;
- if(index===5) return <div style={{background:cream,borderRadius:32,padding:35,width:'90%',color:ink,textAlign:'center',boxShadow:'0 20px 0 #D8D0C1',transform:`scale(${interpolate(f,[0,16],[.78,1],{extrapolateRight:'clamp'})})`}}>
-  <div style={{fontSize:32,fontWeight:900,letterSpacing:3}}>HUKUM I NEWTON</div>
-  <div style={{fontSize:100,fontWeight:1000,color:blue,margin:'25px 0',textShadow:'5px 5px 0 #BDE8E4'}}>ΣF = 0</div>
-  <div style={{fontSize:54,fontWeight:950}}>a = 0</div>
-  <div style={{fontSize:25,fontWeight:700,marginTop:18}}>RESULTAN GAYA NOL → PERCEPATAN NOL</div>
- </div>;
- if(index===7) return <div style={{textAlign:'center',width:'100%',transform:`translateY(${interpolate(f,[0,18],[70,0],{extrapolateRight:'clamp'})}px)`}}>
-  <div style={{fontSize:170,transform:`rotate(${interpolate(f,[0,15],[-12,0],{extrapolateRight:'clamp'})}deg)`}}>🧑🏻‍🦱</div><div style={{height:18,width:260,background:orange,borderRadius:20,margin:'-15px auto 20px',transform:'rotate(-35deg)'}}/>
-  <div style={{fontSize:35,fontWeight:950,color:cream,letterSpacing:2,background:orange,padding:'15px 18px',borderRadius:16,display:'inline-block'}}>PAKAI SABUK PENGAMAN!</div>
- </div>;
- return <div style={{textAlign:'center',color:cream}}>
-  <div style={{fontSize:140,color:'#F6B942',transform:`scale(${1+Math.sin(f/7)*.08})`}}>⚡</div><div style={{fontSize:54,fontWeight:1000,letterSpacing:5}}>IPA KILAT</div><div style={{fontSize:27,color:'#B8C5D9',marginTop:15}}>FISIKA ADA DI SEKITAR KITA</div>
- </div>;
+const ForceDiagram:React.FC<{frame:number}> = ({frame})=>{
+ const p=spring({frame,fps:30,config:{damping:14}});
+ const arrow=interpolate(frame,[0,20],[0,1],clamp);
+ return <svg viewBox="0 0 820 470" width="100%" height="100%">
+  <path d="M130 365H690" stroke={C.ink} strokeWidth="8" strokeLinecap="round"/>
+  <rect x="325" y="205" width="170" height="145" rx="22" fill={C.teal} stroke={C.ink} strokeWidth="10" transform={`translate(0 ${(1-p)*80})`}/>
+  <path d={`M410 205V${205-125*arrow}m-24 28 24-28 24 28`} fill="none" stroke={C.orange} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
+  <path d={`M325 278H${325-145*arrow}m28-24-28 24 28 24`} fill="none" stroke={C.blue} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
+  <path d={`M495 278H${495+145*arrow}m-28-24 28 24-28 24`} fill="none" stroke={C.blue} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
+  <text x="410" y="75" textAnchor="middle" fill={C.orange} fontSize="30" fontWeight="900">GAYA SEIMBANG</text>
+  <text x="410" y="430" textAnchor="middle" fill={C.ink} fontSize="27" fontWeight="800">RESULTAN GAYA = 0</text>
+ </svg>;
 };
 
-export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal})=>{
+const StickPerson:React.FC<{frame:number;belt?:boolean}> = ({frame,belt=false})=>{
+ const lean=interpolate(frame,[0,18,45],[18,-12,-12],clamp);
+ return <svg viewBox="0 0 600 500" width="100%" height="100%">
+  <path d="M80 420H520" stroke={C.ink} strokeWidth="10" strokeLinecap="round"/>
+  <g transform={`rotate(${lean} 285 240)`}>
+   <circle cx="285" cy="112" r="54" fill="#F2B78D" stroke={C.ink} strokeWidth="10"/>
+   <path d="M240 100q45-72 90 0" fill={C.ink}/>
+   <path d="M285 168V310M285 205 205 270M285 205 370 265M285 310 225 405M285 310 360 405" fill="none" stroke={C.blue} strokeWidth="24" strokeLinecap="round" strokeLinejoin="round"/>
+   {belt&&<path d="M245 185L330 305" stroke={C.orange} strokeWidth="18" strokeLinecap="round"/>}
+  </g>
+  <path d="M365 165h115m-30-28 30 28-30 28" fill="none" stroke={C.orange} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+  <text x="415" y="115" textAnchor="middle" fill={C.orange} fontSize="25" fontWeight="900">INERSIA</text>
+ </svg>;
+};
+
+const Visual:React.FC<{scene:Scene;index:number}> = ({scene,index})=>{
+ const f=useCurrentFrame();
+ const pop=spring({frame:f,fps:30,config:{damping:12,stiffness:100}});
+ if(index===0||index===1) return <Car frame={f} brake={index===1}/>;
+ if(index===2) return <div style={{width:'88%',background:C.ink,borderRadius:34,padding:30,textAlign:'center',color:C.cream,boxShadow:'0 16px 0 #D6CCBB',transform:`scale(${pop})`}}>
+  <div style={{fontSize:25,fontWeight:900,letterSpacing:5,color:C.orange}}>KONSEP KUNCI</div><div style={{fontSize:76,fontWeight:1000,margin:'18px 0'}}>INERSIA</div><div style={{fontSize:26,fontWeight:700}}>Benda cenderung mempertahankan keadaan geraknya</div>
+ </div>;
+ if(index===3) return <ForceDiagram frame={f}/>;
+ if(index===4) return <StickPerson frame={f}/>;
+ if(index===5) return <div style={{width:'90%',textAlign:'center',background:C.cream,borderRadius:32,padding:30,boxShadow:'0 18px 0 #D6CCBB',transform:`scale(${interpolate(f,[0,15],[.72,1],clamp)})`}}>
+  <div style={{fontSize:29,fontWeight:900,letterSpacing:3,color:C.muted}}>HUKUM I NEWTON</div><div style={{fontSize:100,fontWeight:1000,color:C.blue,textShadow:'5px 5px 0 #BDE8E4',margin:'15px 0'}}>ΣF = 0</div><div style={{fontSize:58,fontWeight:1000,color:C.orange}}>a = 0</div><div style={{fontSize:24,fontWeight:800,color:C.ink,marginTop:16}}>KECEPATAN TETAP</div>
+ </div>;
+ if(index===6||index===7) return <div style={{width:'100%',textAlign:'center'}}><div style={{height:400}}><Car frame={f} brake belt/></div><div style={{display:'inline-block',background:C.orange,color:C.cream,padding:'18px 24px',borderRadius:18,fontSize:32,fontWeight:1000,transform:`scale(${pop})`}}>PAKAI SABUK PENGAMAN!</div></div>;
+ return <div style={{textAlign:'center',color:C.cream,transform:`scale(${1+Math.sin(f/8)*.04})`}}><div style={{fontSize:145,color:'#F6B942'}}>✦</div><div style={{fontSize:58,fontWeight:1000,letterSpacing:5}}>IPA KILAT</div><div style={{fontSize:28,color:'#B8C5D9',marginTop:16}}>FISIKA ADA DI SEKITAR KITA</div></div>;
+};
+
+export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=C.teal})=>{
  const frame=useCurrentFrame();const {fps,durationInFrames}=useVideoConfig();
- const list=scenes.length?scenes:[{title:'HUKUM I NEWTON',subtitle:'Kenali sifat inersia',caption:'Benda mempertahankan keadaan geraknya jika resultan gaya nol.',visual:'INERSIA'}];
- const per=Math.max(1,Math.floor(durationInFrames/list.length));const idx=Math.min(list.length-1,Math.floor(frame/per));const scene=list[idx];const local=frame-idx*per;
- const intro=spring({frame:local,fps,config:{damping:13,stiffness:100}});
- const fade=interpolate(local,[0,7,per-7,per],[0,1,1,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+ const fallback:Scene={title:'HUKUM I NEWTON',subtitle:'Kenali sifat inersia',caption:'Benda mempertahankan keadaan geraknya jika resultan gaya nol.',visual:'INERSIA'};
+ const list=scenes.length?scenes:[fallback];
+ const segment=durationInFrames/list.length;
+ const idx=Math.min(list.length-1,Math.floor(frame/segment));
+ const local=frame-idx*segment;
+ const scene=list[idx];
+ const enter=spring({frame:local,fps,config:{damping:15,stiffness:95}});
+ const fade=interpolate(local,[0,6,segment-6,segment],[0,1,1,0],clamp);
+ const zoom=interpolate(local,[0,14,segment*.65,segment],[1.13,1,1.055,1.02],clamp);
  const progress=frame/durationInFrames*100;
- const zoom=interpolate(local,[0,12,Math.round(per*.55),per],[1.12,1,1.08,1.02],{extrapolateRight:'clamp'});
- const wipe=interpolate(local,[0,10,18],[100,35,0],{extrapolateRight:'clamp'});
- const underline=interpolate(local,[5,20],[0,100],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
- const pulse=1+Math.sin(frame/9)*.035;
- return <AbsoluteFill style={{background:cream,color:ink,fontFamily:'Arial,sans-serif',padding:58,justifyContent:'space-between',overflow:'hidden'}}>
-  <div style={{position:'absolute',top:-100,right:-95,width:310,height:310,borderRadius:'50%',background:teal,opacity:.12,transform:`scale(${pulse})`}}/>
-  <div style={{position:'absolute',bottom:230,left:-110,width:260,height:260,borderRadius:'50%',background:orange,opacity:.10,transform:`scale(${1.1-pulse/10})`}}/>
-  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',position:'relative'}}><div style={{fontSize:28,fontWeight:1000,letterSpacing:4,color:teal}}>IPA KILAT</div><div style={{fontSize:20,fontWeight:800,color:'#718096'}}>FISIKA SMA • 01</div></div>
-  <div style={{height:10,background:'#D8D2C6',borderRadius:10,overflow:'hidden',position:'relative'}}><div style={{height:'100%',width:progress+'%',background:orange,borderRadius:10}}/></div>
-  <div style={{textAlign:'center',opacity:fade,transform:`translateY(${(1-intro)*32}px) scale(${interpolate(local,[0,15],[.9,1],{extrapolateRight:'clamp'})})`,position:'relative'}}>
-   <div style={{fontSize:23,color:orange,fontWeight:900,letterSpacing:4,marginBottom:20}}>TRIK FISIKA SMA</div>
-   <div style={{fontSize:64,fontWeight:1000,lineHeight:1.02,letterSpacing:-2}}>{scene.title||title}</div>
-   <div style={{height:8,width:underline+'%',maxWidth:440,background:orange,borderRadius:10,margin:'13px auto 0'}}/>
-   <div style={{fontSize:31,color:'#526174',fontWeight:700,marginTop:22,lineHeight:1.2}}>{scene.subtitle}</div>
+ const underline=interpolate(local,[4,20],[0,100],clamp);
+ const wipeX=interpolate(local,[0,12,20],[0,115,125],clamp);
+ const captionY=interpolate(local,[0,12],[36,0],clamp);
+ const accentColor=accent||C.teal;
+ return <AbsoluteFill style={{background:C.cream,color:C.ink,fontFamily:'Arial,sans-serif',padding:58,justifyContent:'space-between',overflow:'hidden'}}>
+  <div style={{position:'absolute',top:-110,right:-100,width:330,height:330,borderRadius:'50%',background:C.teal,opacity:.12,transform:`scale(${1+Math.sin(frame/14)*.06})`}}/>
+  <div style={{position:'absolute',bottom:230,left:-120,width:270,height:270,borderRadius:'50%',background:C.orange,opacity:.09}}/>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',position:'relative',zIndex:1}}>
+   <div style={{fontSize:28,fontWeight:1000,letterSpacing:4,color:C.teal}}>IPA KILAT</div><div style={{fontSize:20,fontWeight:900,color:C.muted}}>FISIKA SMA • 01</div>
   </div>
-  <div style={{height:600,display:'flex',alignItems:'center',justifyContent:'center',opacity:fade,transform:`scale(${zoom}) translateY(${Math.sin(local/8)*5}px)`,position:'relative'}}><MotionVisual scene={scene} index={idx}/></div>
-  <div style={{background:ink,color:cream,borderRadius:25,padding:'28px 30px',fontSize:28,fontWeight:650,lineHeight:1.25,opacity:fade,boxShadow:'0 10px 0 #C8C0B1',transform:`translateY(${interpolate(local,[0,12],[45,0],{extrapolateRight:'clamp'})}px)`,position:'relative'}}>
-   <div style={{position:'absolute',left:0,top:0,bottom:0,width:8,background:orange,borderRadius:'25px 0 0 25px'}}/>{scene.caption}
+  <div style={{height:10,background:'#D8D2C6',borderRadius:10,overflow:'hidden',position:'relative',zIndex:1}}><div style={{height:'100%',width:progress+'%',background:C.orange,borderRadius:10}}/></div>
+  <div style={{textAlign:'center',opacity:fade,transform:`translateY(${(1-enter)*26}px) scale(${interpolate(local,[0,14],[.92,1],clamp)})`,position:'relative',zIndex:1}}>
+   <div style={{fontSize:22,color:C.orange,fontWeight:1000,letterSpacing:4,marginBottom:17}}>TRIK FISIKA SMA</div>
+   <div style={{fontSize:62,fontWeight:1000,lineHeight:1.02,letterSpacing:-2}}>{scene.title||title}</div>
+   <div style={{height:8,width:underline+'%',maxWidth:440,background:C.orange,borderRadius:10,margin:'13px auto 0'}}/>
+   <div style={{fontSize:30,color:'#526174',fontWeight:750,marginTop:19,lineHeight:1.2}}>{scene.subtitle}</div>
   </div>
-  <div style={{display:'flex',justifyContent:'space-between',fontSize:18,color:'#718096',fontWeight:800,letterSpacing:1,position:'relative'}}><span>{title.toUpperCase()}</span><span>{String(idx+1).padStart(2,'0')} / {String(list.length).padStart(2,'0')}</span></div>
-  <div style={{position:'absolute',inset:0,width:wipe+'%',right:0,left:'auto',background:accent||teal,opacity:.92,pointerEvents:'none'}}/>
+  <div style={{height:590,display:'flex',alignItems:'center',justifyContent:'center',opacity:fade,transform:`scale(${zoom}) translateY(${Math.sin(local/8)*4}px)`,position:'relative',zIndex:1}}>
+   <Visual scene={scene} index={idx}/>
+  </div>
+  <div style={{background:C.ink,color:C.cream,borderRadius:24,padding:'27px 30px',fontSize:27,fontWeight:700,lineHeight:1.25,opacity:fade,boxShadow:'0 10px 0 #C8C0B1',transform:`translateY(${captionY}px)`,position:'relative',zIndex:1}}>
+   <div style={{position:'absolute',left:0,top:0,bottom:0,width:9,background:C.orange,borderRadius:'24px 0 0 24px'}}/>{scene.caption}
+  </div>
+  <div style={{display:'flex',justifyContent:'space-between',fontSize:17,color:C.muted,fontWeight:900,letterSpacing:1,position:'relative',zIndex:1}}><span>{title.toUpperCase()}</span><span>{String(idx+1).padStart(2,'0')} / {String(list.length).padStart(2,'0')}</span></div>
+  <div style={{position:'absolute',inset:0,pointerEvents:'none',zIndex:5,clipPath:`polygon(0 0, ${wipeX}% 0, ${wipeX-16}% 100%, 0 100%)`,background:accentColor,opacity:.9}}/>
  </AbsoluteFill>;
 };
