@@ -74,8 +74,15 @@ const FlightArt:React.FC<{index:number;f:number}> = ({index,f})=>{
   <rect width="1080" height="850" fill={index===8?ink:paper}/>
   <rect width="1080" height="850" fill="url(#papergrain)"/>
   {index===0||index===1?<g>
+   <g transform={`translate(${interpolate(f,[0,149],[90,-120],clamp)} 0)`} opacity=".62">
+    <path d="M90 170q55-48 110 0q40-35 80 0h-190M690 245q50-42 100 0q42-32 82 0H690" fill="none" stroke="#FFF9E9" strokeWidth="17" strokeLinecap="round"/>
+    <path d="M220 265q35-28 70 0h-70M850 135q38-30 76 0h-76" fill="none" stroke="#FFF9E9" strokeWidth="10" strokeLinecap="round"/>
+   </g>
    <path d="M0 610Q180 540 360 610T720 610T1080 610V850H0Z" fill={sage} opacity=".55"/>
-   <path d="M-40 500Q180 430 360 500T760 500T1120 500" fill="none" stroke={sky} strokeWidth="10" strokeDasharray="20 22"/>
+   <path d="M-40 500Q180 430 360 500T760 500T1120 500" fill="none" stroke={sky} strokeWidth="10" strokeDasharray="20 22" strokeDashoffset={-f*3.5}/>
+   <g opacity=".7" transform={`translate(${interpolate(f,[0,149],[0,-210],clamp)} 0)`}>
+    {Array.from({length:7},(_,i)=><path key={i} d={`M${650+i*95} ${360+(i%3)*65}h${48+(i%2)*24}`} stroke={rust} strokeWidth="7" strokeLinecap="round"/>)}
+   </g>
    <g transform={`translate(${planeX} ${330+bob}) rotate(-5 300 180)`}>
     <path d="M70 180Q210 140 390 165L500 190 390 215Q210 235 70 195Z" fill={paper} stroke={ink} strokeWidth="12"/>
     <path d="M240 170L330 50 365 55 325 180M250 205L350 300 380 292 325 195" fill={rust} stroke={ink} strokeWidth="10"/>
