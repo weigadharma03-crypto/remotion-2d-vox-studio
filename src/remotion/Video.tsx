@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill,interpolate,spring,useCurrentFrame,useVideoConfig} from 'remotion';
 
 export type Scene={title:string;subtitle:string;caption:string;visual:string};
-export type VideoProps={title:string;scenes:Scene[];accent:string};
+export type VideoProps={title:string;scenes:Scene[];accent:string;theme?:'newton'|'sunset'};
 
 const ink='#10243B',cream='#F5F0E6',teal='#25B8AE',orange='#F26B4F',blue='#3478C8',pale='#BDE8E4';
 const clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
@@ -48,6 +48,23 @@ const Car:React.FC<{x:number;y:number;scale?:number;frame:number;belt?:boolean;p
  </g>;
 };
 
+const SunsetArt:React.FC<{index:number;f:number}> = ({index,f})=>{
+ const glow=interpolate(f,[0,35,90,149],[.55,1,.9,.65],clamp);
+ const sunY=interpolate(f,[0,45,100,149],[390,430,470,500],clamp);
+ const blueRay=interpolate(f,[0,25,75,149],[.95,.7,.25,.12],clamp);
+ const redRay=interpolate(f,[0,25,75,149],[.15,.45,.95,1],clamp);
+ return <svg viewBox="0 0 1080 850" width="100%" height="100%">
+  <defs><radialGradient id="sunGlow"><stop offset="0%" stopColor="#FFF7C2"/><stop offset="45%" stopColor="#FFB45E"/><stop offset="100%" stopColor="#F26B4F" stopOpacity="0"/></radialGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#7CB7DF"/><stop offset=".55" stopColor="#F5C18C"/><stop offset="1" stopColor="#F26B4F"/></linearGradient></defs>
+  <rect width="1080" height="850" fill="url(#sky)" opacity={glow}/>
+  <circle cx="540" cy={sunY} r={interpolate(f,[0,60,149],[82,120,145],clamp)} fill="#FFF2B0"/>
+  <circle cx="540" cy={sunY} r="260" fill="url(#sunGlow)" opacity=".75"/>
+  {index===0||index===1?<g opacity=".9"><path d="M80 260L500 410M1000 210L580 410" stroke="#FFF8D8" strokeWidth="13" strokeLinecap="round"/><path d="M120 340L490 440M960 300L590 440" stroke="#F26B4F" strokeWidth="9" strokeLinecap="round" opacity=".7"/></g>:null}
+  {index===2||index===3||index===4?<g><path d="M0 120Q250 40 500 130T1080 120M0 230Q250 150 500 240T1080 230M0 340Q250 260 500 350T1080 340" fill="none" stroke="#FFFFFF" strokeWidth="5" opacity=".38"/><g transform="translate(540 300)"><circle r="112" fill="#D8F1FF" fillOpacity=".35" stroke="#3478C8" strokeWidth="8"/>{Array.from({length:18},(_,i)=><circle key={i} cx={Math.cos(i* Math.PI/9)*75} cy={Math.sin(i*Math.PI/9)*75} r="7" fill="#3478C8"/>)}</g><path d="M160 170L420 270M920 160L660 270" stroke="#3478C8" strokeWidth="13" strokeLinecap="round" opacity={blueRay}/><path d="M180 520L450 390M900 520L630 390" stroke="#F26B4F" strokeWidth="18" strokeLinecap="round" opacity={redRay}/></g>:null}
+  {index===5?<g><path d="M120 240L520 400M960 240L560 400" stroke="#3478C8" strokeWidth="15" strokeLinecap="round" opacity=".3"/><path d="M120 570L520 410M960 570L560 410" stroke="#F26B4F" strokeWidth="22" strokeLinecap="round"/><text x="540" y="170" textAnchor="middle" fill="#10243B" fontSize="54" fontWeight="1000">CAHAYA MERAH LEBIH BANYAK LOLOS</text></g>:null}
+  {index===6||index===7?<g><path d="M0 650Q250 520 500 650T1080 640V850H0Z" fill="#263D59"/><path d="M0 700Q250 600 520 700T1080 690V850H0Z" fill="#10243B"/><path d="M130 580Q540 420 950 580" fill="none" stroke="#FFF0C2" strokeWidth="10" opacity=".7"/><circle cx="540" cy="500" r="90" fill="#F26B4F"/><path d="M540 390V280M440 420L350 350M640 420L730 350" stroke="#F26B4F" strokeWidth="12" strokeLinecap="round"/></g>:null}
+  {index===8?<g><circle cx="540" cy="390" r={interpolate(f,[0,60],[100,300],clamp)} fill="none" stroke="#F26B4F" strokeWidth="18"/><text x="540" y="410" textAnchor="middle" fill="#FFF9F0" fontSize="115" fontWeight="1000">IPA KILAT</text><text x="540" y="520" textAnchor="middle" fill="#FFF0C2" fontSize="42" fontWeight="900">SAINS DI SEKITAR KITA</text></g>:null}
+ </svg>;
+};
 const SceneArt:React.FC<{index:number;f:number}> = ({index,f})=>{
  const carX=interpolate(f,[0,20,36,60,90,120,149],[-480,-180,60,60,60,60,60],clamp);
  const braking=f>35;
@@ -102,7 +119,7 @@ const SceneArt:React.FC<{index:number;f:number}> = ({index,f})=>{
  return <svg viewBox="0 0 1080 850" width="100%" height="100%"><circle cx="540" cy="390" r={interpolate(f,[0,60],[100,310],clamp)} fill="none" stroke={teal} strokeWidth="16"/><text x="540" y="400" textAnchor="middle" fill={cream} fontSize="120" fontWeight="1000">IPA KILAT</text><text x="540" y="510" textAnchor="middle" fill={orange} fontSize="42" fontWeight="900">FISIKA ADA DI SEKITAR KITA</text></svg>;
 };
 
-export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal})=>{
+export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal,theme='newton'})=>{
  const frame=useCurrentFrame();const {fps,durationInFrames}=useVideoConfig();
  const fallback:Scene={title:'HUKUM I NEWTON',subtitle:'Kenali sifat inersia',caption:'Benda mempertahankan keadaan geraknya jika resultan gaya nol.',visual:'INERSIA'};
  const list=scenes.length?scenes:[fallback];
@@ -118,7 +135,7 @@ export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal})=>{
  const headline=scene.title||title;
  return <AbsoluteFill style={{background:idx===8?ink:cream,color:ink,fontFamily:'Arial,sans-serif',overflow:'hidden'}}>
   <AbsoluteFill style={{transform:`scale(${zoom}) translateX(${pan}px)`,transformOrigin:'center center'}}>
-   <SceneArt index={idx} f={local}/>
+   {theme==='sunset'?<SunsetArt index={idx} f={local}/>:<SceneArt index={idx} f={local}/>}
   </AbsoluteFill>
   <div style={{position:'absolute',top:92,right:58,zIndex:4,display:'flex',alignItems:'center',gap:9,opacity:.85}}>
    <div style={{width:34,height:4,background:idx===8?orange:teal,borderRadius:8}}/>
