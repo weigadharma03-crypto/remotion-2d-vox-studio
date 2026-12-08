@@ -182,7 +182,7 @@ export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal,theme=
  const headline=scene.title||title;
  return <AbsoluteFill style={{background:idx===8?ink:cream,color:ink,fontFamily:'Arial,sans-serif',overflow:'hidden'}}>
   <AbsoluteFill style={{transform:`scale(${zoom}) translateX(${pan}px)`,transformOrigin:'center center'}}>
-   {theme==='sunset'?<SunsetArt index={idx} f={local}/>:theme==='flight'?<FlightArt index={idx} f={local}/>:<SceneArt index={idx} f={local}/ >}
+   {theme==='sunset'?<SunsetArt index={idx} f={local}/>:theme==='flight'?<FlightArt index={idx} f={local}/>:<SceneArt index={idx} f={local}/>}
   </AbsoluteFill>
   <div style={{position:'absolute',top:92,right:58,zIndex:4,display:'flex',alignItems:'center',gap:9,opacity:.85}}>
    <div style={{width:34,height:4,background:idx===8?orange:teal,borderRadius:8}}/>
