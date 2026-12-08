@@ -8,15 +8,15 @@ const ink='#10243B',cream='#F5F0E6',teal='#25B8AE',orange='#F26B4F',blue='#3478C
 const clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
 const txt=(size:number,color=ink,weight=900):React.CSSProperties=>({fontFamily:'Arial,sans-serif',fontSize:size,color,fontWeight:weight,letterSpacing:-1,lineHeight:1.02});
 
-const StaggerWords:React.FC<{text:string;frame:number;color?:string;size?:number;weight?:number;align?:'left'|'center';delay?:number}> = ({text,frame,color=ink,size=30,weight=800,align='left',delay=2})=>{
+const HighlightWords:React.FC<{text:string;frame:number;color?:string;size?:number;weight?:number;delay?:number}> = ({text,frame,color=ink,size=29,weight=800,delay=5})=>{
  const words=text.split(' ');
- return <div style={{...txt(size,color,weight),textAlign:align,display:'flex',flexWrap:'wrap',columnGap:size*.25,rowGap:size*.12,justifyContent:align==='center'?'center':'flex-start'}}>
+ const active=Math.floor(Math.max(0,frame-8)/delay)%Math.max(1,words.length);
+ return <div style={{...txt(size,color,weight),display:'flex',flexWrap:'wrap',columnGap:size*.24,rowGap:size*.16,alignItems:'center'}}>
   {words.map((word,i)=>{
-   const local=Math.max(0,frame-i*delay);
-   const p=spring({frame:local,fps:30,config:{damping:12,stiffness:150}});
-   const y=interpolate(local,[0,10],[22,0],clamp);
-   const rotate=interpolate(local,[0,12],[i%2===0?-7:7,0],clamp);
-   return <span key={i} style={{display:'inline-block',opacity:interpolate(local,[0,3],[0,1],clamp),transform:`translateY(${y}px) rotate(${rotate}deg) scale(${p})`,transformOrigin:'50% 100%',whiteSpace:'pre'}}>{word}</span>;
+   const local=Math.max(0,frame-i*1.5);
+   const p=spring({frame:local,fps:30,config:{damping:15,stiffness:125}});
+   const isActive=i===active;
+   return <span key={i} style={{display:'inline-block',position:'relative',padding:'3px 5px',borderRadius:8,opacity:interpolate(local,[0,4],[0,1],clamp),transform:`translateY(${interpolate(local,[0,10],[12,0],clamp)}px) scale(${p})`,background:isActive?'#F26B4F':'transparent',color:isActive?'#FFF9F0':color,boxShadow:isActive?'0 4px 0 rgba(16,36,59,.13)':'none',transition:'none'}}>{word}</span>;
   })}
  </div>;
 };
@@ -126,11 +126,11 @@ export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal})=>{
   </div>
   <div style={{position:'absolute',top:118,left:58,right:58,zIndex:3,opacity:fade}}>
    <KineticText frame={local} size={idx===0?68:56} color={idx===8?cream:ink}>{headline}</KineticText>
-   <div style={{marginTop:18,maxWidth:900,opacity:.9,transform:`translateY(${(1-intro)*12}px)`}}><StaggerWords text={scene.subtitle} frame={local+12} size={29} color={idx===8?cream:ink} weight={750} delay={1}/></div>
+   <div style={{marginTop:18,maxWidth:900,opacity:.9,transform:`translateY(${(1-intro)*12}px)`}}><HighlightWords text={scene.subtitle} frame={local+12} size={29} color={idx===8?cream:ink} weight={800} delay={7}/></div>
   </div>
   <div style={{position:'absolute',left:58,right:58,bottom:112,zIndex:3,opacity:fade,transform:`translateY(${interpolate(local,[0,12],[24,0],clamp)}px)`}}>
    <div style={{display:'inline-block',background:accent||orange,width:interpolate(local,[0,18],[0,120],clamp),height:9,borderRadius:8,marginBottom:18}}/>
-   <div style={{maxWidth:940,textShadow:idx===8?'none':'0 2px 0 rgba(255,255,255,.45)'}}><StaggerWords text={scene.caption} frame={local+20} size={28} color={idx===8?cream:ink} weight={850} delay={1}/></div>
+   <div style={{maxWidth:940,textShadow:idx===8?'none':'0 2px 0 rgba(255,255,255,.45)'}}><HighlightWords text={scene.caption} frame={local+20} size={28} color={idx===8?cream:ink} weight={850} delay={6}/></div>
   </div>
   <div style={{position:'absolute',bottom:48,left:58,right:58,height:7,background:idx===8?'#526174':'#D6CCBB',borderRadius:8,zIndex:4,overflow:'hidden'}}>
    <div style={{height:'100%',width:progress+'%',background:orange}}/>
