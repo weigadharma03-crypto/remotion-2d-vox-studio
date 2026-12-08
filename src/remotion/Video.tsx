@@ -8,10 +8,29 @@ const ink='#10243B',cream='#F5F0E6',teal='#25B8AE',orange='#F26B4F',blue='#3478C
 const clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
 const txt=(size:number,color=ink,weight=900):React.CSSProperties=>({fontFamily:'Arial,sans-serif',fontSize:size,color,fontWeight:weight,letterSpacing:-1,lineHeight:1.02});
 
+const StaggerWords:React.FC<{text:string;frame:number;color?:string;size?:number;weight?:number;align?:'left'|'center';delay?:number}> = ({text,frame,color=ink,size=30,weight=800,align='left',delay=2})=>{
+ const words=text.split(' ');
+ return <div style={{...txt(size,color,weight),textAlign:align,display:'flex',flexWrap:'wrap',columnGap:size*.25,rowGap:size*.12,justifyContent:align==='center'?'center':'flex-start'}}>
+  {words.map((word,i)=>{
+   const local=Math.max(0,frame-i*delay);
+   const p=spring({frame:local,fps:30,config:{damping:12,stiffness:150}});
+   const y=interpolate(local,[0,10],[22,0],clamp);
+   const rotate=interpolate(local,[0,12],[i%2===0?-7:7,0],clamp);
+   return <span key={i} style={{display:'inline-block',opacity:interpolate(local,[0,3],[0,1],clamp),transform:`translateY(${y}px) rotate(${rotate}deg) scale(${p})`,transformOrigin:'50% 100%',whiteSpace:'pre'}}>{word}</span>;
+  })}
+ </div>;
+};
 const KineticText:React.FC<{children:string;frame:number;color?:string;size?:number;align?:'left'|'center'}>=({children,frame,color=ink,size=64,align='left'})=>{
- const y=interpolate(frame,[0,13],[50,0],clamp);
- const s=spring({frame,fps:30,config:{damping:13,stiffness:115}});
- return <div style={{...txt(size,color,1000),textAlign:align,opacity:interpolate(frame,[0,5],[0,1],clamp),transform:`translateY(${y}px) scale(${s})`,textShadow:'0 5px 0 rgba(16,36,59,.08)'}}>{children}</div>;
+ const words=children.split(' ');
+ return <div style={{...txt(size,color,1000),textAlign:align,textShadow:'0 5px 0 rgba(16,36,59,.08)',display:'flex',flexWrap:'wrap',columnGap:size*.22,rowGap:size*.08,justifyContent:align==='center'?'center':'flex-start'}}>
+  {words.map((word,i)=>{
+   const local=Math.max(0,frame-i*3);
+   const p=spring({frame:local,fps:30,config:{damping:11,stiffness:145}});
+   const y=interpolate(local,[0,11],[58,0],clamp);
+   const scale=interpolate(local,[0,8,18],[.65,1.12,1],clamp);
+   return <span key={i} style={{display:'inline-block',opacity:interpolate(local,[0,3],[0,1],clamp),transform:`translateY(${y}px) scale(${scale*p}) rotate(${interpolate(local,[0,12],[i%2?-5:5,0],clamp)}deg)`,transformOrigin:'50% 100%'}}>{word}</span>;
+  })}
+ </div>;
 };
 
 const Car:React.FC<{x:number;y:number;scale?:number;frame:number;belt?:boolean;personOffset?:number}> = ({x,y,scale=1,frame,belt=false,personOffset=0})=>{
@@ -107,11 +126,11 @@ export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal})=>{
   </div>
   <div style={{position:'absolute',top:118,left:58,right:58,zIndex:3,opacity:fade}}>
    <KineticText frame={local} size={idx===0?68:56} color={idx===8?cream:ink}>{headline}</KineticText>
-   <div style={{marginTop:16,maxWidth:860,...txt(30,idx===8?cream:ink,750),opacity:.82,transform:`translateY(${(1-intro)*18}px)`}}>{scene.subtitle}</div>
+   <div style={{marginTop:18,maxWidth:900,opacity:.9,transform:`translateY(${(1-intro)*12}px)`}}><StaggerWords text={scene.subtitle} frame={local+12} size={29} color={idx===8?cream:ink} weight={750} delay={1}/></div>
   </div>
   <div style={{position:'absolute',left:58,right:58,bottom:112,zIndex:3,opacity:fade,transform:`translateY(${interpolate(local,[0,12],[24,0],clamp)}px)`}}>
    <div style={{display:'inline-block',background:accent||orange,width:interpolate(local,[0,18],[0,120],clamp),height:9,borderRadius:8,marginBottom:18}}/>
-   <div style={{...txt(29,idx===8?cream:ink,800),maxWidth:900,textShadow:idx===8?'none':'0 2px 0 rgba(255,255,255,.45)'}}>{scene.caption}</div>
+   <div style={{maxWidth:940,textShadow:idx===8?'none':'0 2px 0 rgba(255,255,255,.45)'}}><StaggerWords text={scene.caption} frame={local+20} size={28} color={idx===8?cream:ink} weight={850} delay={1}/></div>
   </div>
   <div style={{position:'absolute',bottom:48,left:58,right:58,height:7,background:idx===8?'#526174':'#D6CCBB',borderRadius:8,zIndex:4,overflow:'hidden'}}>
    <div style={{height:'100%',width:progress+'%',background:orange}}/>
