@@ -4,79 +4,86 @@ import {AbsoluteFill,interpolate,spring,useCurrentFrame,useVideoConfig} from 're
 export type Scene={title:string;subtitle:string;caption:string;visual:string};
 export type VideoProps={title:string;scenes:Scene[];accent:string};
 
-const C={cream:'#F5F0E6',ink:'#10243B',teal:'#25B8AE',orange:'#F26B4F',blue:'#3478C8',muted:'#718096',pale:'#BDE8E4'};
+const ink='#10243B',cream='#F5F0E6',teal='#25B8AE',orange='#F26B4F',blue='#3478C8',pale='#BDE8E4';
 const clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
+const txt=(size:number,color=ink,weight=900):React.CSSProperties=>({fontFamily:'Arial,sans-serif',fontSize:size,color,fontWeight:weight,letterSpacing:-1,lineHeight:1.02});
 
-const Car:React.FC<{frame:number;brake?:boolean;belt?:boolean}> = ({frame,brake=false,belt=false})=>{
- const travel=interpolate(frame,[0,18,38,70],[0,75,75,75],clamp);
- const braking=frame>28;
- const bodyShift=braking?interpolate(frame,[28,42,70],[0,26,26],clamp):0;
- const wheel=interpolate(frame,[0,40],[0,360],{extrapolateRight:'clamp'});
- return <svg viewBox="0 0 900 510" width="100%" height="100%">
-  <path d="M35 405H865" stroke={C.ink} strokeWidth="12" strokeLinecap="round"/>
-  {Array.from({length:7},(_,i)=><path key={i} d={`M${i*145+20} 440h70`} stroke="#B9B2A5" strokeWidth="8" strokeLinecap="round"/>)}
-  {!braking&&[0,1,2,3].map(i=><path key={i} d={`M${35+i*48} 245h38`} stroke={C.orange} strokeWidth="9" strokeLinecap="round"/>)}
-  <g transform={`translate(${travel} 0)`}>
-   <path d="M135 320 190 235Q208 207 260 207H550Q590 207 628 252L710 292 735 365H115Z" fill={C.teal} stroke={C.ink} strokeWidth="13" strokeLinejoin="round"/>
-   <path d="M225 238Q245 220 278 220H390V290H185Z M410 220H540Q570 220 594 255L620 290H410Z" fill={C.pale} stroke={C.ink} strokeWidth="9"/>
-   <g transform={`rotate(${wheel} 245 365)`}><circle cx="245" cy="365" r="49" fill={C.cream} stroke={C.ink} strokeWidth="13"/><circle cx="245" cy="365" r="18" fill={C.blue}/><path d="M245 318v94M198 365h94" stroke={C.ink} strokeWidth="7"/></g>
-   <g transform={`rotate(${wheel} 620 365)`}><circle cx="620" cy="365" r="49" fill={C.cream} stroke={C.ink} strokeWidth="13"/><circle cx="620" cy="365" r="18" fill={C.blue}/><path d="M620 318v94M573 365h94" stroke={C.ink} strokeWidth="7"/></g>
-   <g transform={`translate(${bodyShift} 0)`}>
-    <circle cx="350" cy="263" r="27" fill="#F2B78D" stroke={C.ink} strokeWidth="8"/>
-    <path d="M322 295Q350 276 382 298L402 350H310Z" fill={C.orange} stroke={C.ink} strokeWidth="8"/>
-    {belt&&<path d="M326 292L390 350" stroke={C.cream} strokeWidth="12" strokeLinecap="round"/>}
+const KineticText:React.FC<{children:string;frame:number;color?:string;size?:number;align?:'left'|'center'}>=({children,frame,color=ink,size=64,align='left'})=>{
+ const y=interpolate(frame,[0,13],[50,0],clamp);
+ const s=spring({frame,fps:30,config:{damping:13,stiffness:115}});
+ return <div style={{...txt(size,color,1000),textAlign:align,opacity:interpolate(frame,[0,5],[0,1],clamp),transform:`translateY(${y}px) scale(${s})`,textShadow:'0 5px 0 rgba(16,36,59,.08)'}}>{children}</div>;
+};
+
+const Car:React.FC<{x:number;y:number;scale?:number;frame:number;belt?:boolean;personOffset?:number}> = ({x,y,scale=1,frame,belt=false,personOffset=0})=>{
+ const wheel=frame*9;
+ return <g transform={`translate(${x} ${y}) scale(${scale})`}>
+  <path d="M30 145 68 88Q80 68 125 68H290Q320 68 344 105L390 128 405 180H15Z" fill={teal} stroke={ink} strokeWidth="8" strokeLinejoin="round"/>
+  <path d="M95 91Q105 80 130 80H190V125H70Z M205 80H285Q305 80 323 110L335 125H205Z" fill={pale} stroke={ink} strokeWidth="6"/>
+  <g transform={`rotate(${wheel} 85 180)`}><circle cx="85" cy="180" r="27" fill={cream} stroke={ink} strokeWidth="8"/><path d="M85 155v50m-25-25h50" stroke={blue} strokeWidth="6"/></g>
+  <g transform={`rotate(${wheel} 330 180)`}><circle cx="330" cy="180" r="27" fill={cream} stroke={ink} strokeWidth="8"/><path d="M330 155v50m-25-25h50" stroke={blue} strokeWidth="6"/></g>
+  <g transform={`translate(${personOffset} 0)`}>
+   <circle cx="185" cy="115" r="19" fill="#F2B78D" stroke={ink} strokeWidth="6"/>
+   <path d="M165 140Q185 128 207 143L220 177H150Z" fill={orange} stroke={ink} strokeWidth="6"/>
+   {belt&&<path d="M164 138L215 177" stroke={cream} strokeWidth="9" strokeLinecap="round"/>}
+  </g>
+ </g>;
+};
+
+const SceneArt:React.FC<{index:number;f:number}> = ({index,f})=>{
+ const carX=interpolate(f,[0,20,36,60,90,120,149],[-480,-180,60,60,60,60,60],clamp);
+ const braking=f>35;
+ const passenger=interpolate(f,[0,36,48,70,100],[0,0,72,72,72],clamp);
+ const scale=interpolate(f,[0,35,65,110],[.82,1,1.08,.94],clamp);
+ const flash=interpolate(f,[0,3,10],[0,1,0],clamp);
+ if(index===0||index===1){
+  return <svg viewBox="0 0 1080 850" width="100%" height="100%">
+   <path d="M0 690H1080" stroke={ink} strokeWidth="12"/>
+   {Array.from({length:9},(_,i)=><path key={i} d={`M${i*145+20} 740h78`} stroke="#B8B0A2" strokeWidth="8" strokeLinecap="round"/>)}
+   <g opacity={braking?0:.8}>{[0,1,2,3,4].map(i=><path key={i} d={`M${i*90+40} 330h65`} stroke={orange} strokeWidth="10" strokeLinecap="round"/>)}</g>
+   <g transform={`translate(${carX} 365) scale(${scale})`}><Car x={0} y={0} frame={f} personOffset={index===1?passenger:0}/></g>
+   {braking&&<g><path d="M760 260l-65 90m135-75-30 100m120-50-15 95" stroke={orange} strokeWidth="18" strokeLinecap="round"/><text x="760" y="220" fill={orange} fontSize="58" fontWeight="1000">SKRIIIT!</text></g>}
+   <g opacity={flash}><path d="M0 0H1080V850H0Z" fill={orange} opacity=".13"/></g>
+  </svg>;
+ }
+ if(index===2||index===4){
+  const personX=interpolate(f,[0,18,48,80,120],[280,380,520,640,640],clamp);
+  return <svg viewBox="0 0 1080 850" width="100%" height="100%">
+   <path d="M0 690H1080" stroke={ink} strokeWidth="12"/>
+   <g transform={`translate(${personX} 240) rotate(${interpolate(f,[0,30,65],[15,-12,-12],clamp)})`}>
+    <circle cx="0" cy="0" r="62" fill="#F2B78D" stroke={ink} strokeWidth="12"/><path d="M-52 -15q52-90 104 0" fill={ink}/>
+    <path d="M0 65V270M0 110L-110 205M0 110L110 205M0 270L-80 410M0 270L90 410" stroke={blue} strokeWidth="34" strokeLinecap="round" fill="none"/>
    </g>
-  </g>
-  {braking&&<g><path d="M770 175l-32 52m80-44-14 58m63-27-5 58" stroke={C.orange} strokeWidth="12" strokeLinecap="round"/><text x="770" y="145" fill={C.orange} fontSize="34" fontWeight="900">REM!</text></g>}
- </svg>;
+   <path d={`M${personX-250} 360h190m-35-35 35 35-35 35`} fill="none" stroke={orange} strokeWidth="18" strokeLinecap="round" strokeLinejoin="round"/>
+   <text x="100" y="180" fill={orange} fontSize="54" fontWeight="1000">TUBUH TETAP MAJU</text>
+   {Array.from({length:5},(_,i)=><path key={i} d={`M${80+i*35} 460h${35+i*10}`} stroke={teal} strokeWidth="8" strokeLinecap="round" opacity={.8-i*.12}/>)}
+  </svg>;
+ }
+ if(index===3||index===5){
+  const p=interpolate(f,[0,20,55,90],[0,1,1,0],clamp);
+  return <svg viewBox="0 0 1080 850" width="100%" height="100%">
+   <g transform={`translate(540 420) scale(${interpolate(f,[0,20],[.6,1],clamp)})`}>
+    <rect x="-120" y="-100" width="240" height="200" rx="28" fill={teal} stroke={ink} strokeWidth="14"/>
+    <path d="M0 -100V-300m-35 40 35-40 35 40" stroke={orange} strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={p}/>
+    <path d="M-120 0H-360m40-38-40 38 40 38M120 0H360m-40-38 40 38-40 38" stroke={blue} strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={p}/>
+    <text x="0" y="35" textAnchor="middle" fill={ink} fontSize="58" fontWeight="1000">ΣF = 0</text>
+   </g>
+   <text x="540" y="120" textAnchor="middle" fill={orange} fontSize="54" fontWeight="1000">HUKUM I NEWTON</text>
+   <text x="540" y="760" textAnchor="middle" fill={ink} fontSize="48" fontWeight="900">a = 0 • KECEPATAN TETAP</text>
+  </svg>;
+ }
+ if(index===6||index===7){
+  return <svg viewBox="0 0 1080 850" width="100%" height="100%">
+   <path d="M0 690H1080" stroke={ink} strokeWidth="12"/>
+   <g transform="translate(240 300) scale(1.25)"><Car x={0} y={0} frame={f} belt/></g>
+   <path d={`M${interpolate(f,[0,30],[800,610],clamp)} 260l-170 250`} stroke={orange} strokeWidth="24" strokeLinecap="round" opacity={interpolate(f,[0,20],[0,1],clamp)}/>
+   <text x="540" y="170" textAnchor="middle" fill={orange} fontSize="60" fontWeight="1000">SABUK PENGAMAN</text>
+   <text x="540" y="770" textAnchor="middle" fill={ink} fontSize="42" fontWeight="900">MENAHAN TUBUH SAAT MOBIL BERHENTI</text>
+  </svg>;
+ }
+ return <svg viewBox="0 0 1080 850" width="100%" height="100%"><circle cx="540" cy="390" r={interpolate(f,[0,60],[100,310],clamp)} fill="none" stroke={teal} strokeWidth="16"/><text x="540" y="400" textAnchor="middle" fill={cream} fontSize="120" fontWeight="1000">IPA KILAT</text><text x="540" y="510" textAnchor="middle" fill={orange} fontSize="42" fontWeight="900">FISIKA ADA DI SEKITAR KITA</text></svg>;
 };
 
-const ForceDiagram:React.FC<{frame:number}> = ({frame})=>{
- const p=spring({frame,fps:30,config:{damping:14}});
- const arrow=interpolate(frame,[0,20],[0,1],clamp);
- return <svg viewBox="0 0 820 470" width="100%" height="100%">
-  <path d="M130 365H690" stroke={C.ink} strokeWidth="8" strokeLinecap="round"/>
-  <rect x="325" y="205" width="170" height="145" rx="22" fill={C.teal} stroke={C.ink} strokeWidth="10" transform={`translate(0 ${(1-p)*80})`}/>
-  <path d={`M410 205V${205-125*arrow}m-24 28 24-28 24 28`} fill="none" stroke={C.orange} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
-  <path d={`M325 278H${325-145*arrow}m28-24-28 24 28 24`} fill="none" stroke={C.blue} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
-  <path d={`M495 278H${495+145*arrow}m-28-24 28 24-28 24`} fill="none" stroke={C.blue} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
-  <text x="410" y="75" textAnchor="middle" fill={C.orange} fontSize="30" fontWeight="900">GAYA SEIMBANG</text>
-  <text x="410" y="430" textAnchor="middle" fill={C.ink} fontSize="27" fontWeight="800">RESULTAN GAYA = 0</text>
- </svg>;
-};
-
-const StickPerson:React.FC<{frame:number;belt?:boolean}> = ({frame,belt=false})=>{
- const lean=interpolate(frame,[0,18,45],[18,-12,-12],clamp);
- return <svg viewBox="0 0 600 500" width="100%" height="100%">
-  <path d="M80 420H520" stroke={C.ink} strokeWidth="10" strokeLinecap="round"/>
-  <g transform={`rotate(${lean} 285 240)`}>
-   <circle cx="285" cy="112" r="54" fill="#F2B78D" stroke={C.ink} strokeWidth="10"/>
-   <path d="M240 100q45-72 90 0" fill={C.ink}/>
-   <path d="M285 168V310M285 205 205 270M285 205 370 265M285 310 225 405M285 310 360 405" fill="none" stroke={C.blue} strokeWidth="24" strokeLinecap="round" strokeLinejoin="round"/>
-   {belt&&<path d="M245 185L330 305" stroke={C.orange} strokeWidth="18" strokeLinecap="round"/>}
-  </g>
-  <path d="M365 165h115m-30-28 30 28-30 28" fill="none" stroke={C.orange} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
-  <text x="415" y="115" textAnchor="middle" fill={C.orange} fontSize="25" fontWeight="900">INERSIA</text>
- </svg>;
-};
-
-const Visual:React.FC<{scene:Scene;index:number}> = ({scene,index})=>{
- const f=useCurrentFrame();
- const pop=spring({frame:f,fps:30,config:{damping:12,stiffness:100}});
- if(index===0||index===1) return <Car frame={f} brake={index===1}/>;
- if(index===2) return <div style={{width:'88%',background:C.ink,borderRadius:34,padding:30,textAlign:'center',color:C.cream,boxShadow:'0 16px 0 #D6CCBB',transform:`scale(${pop})`}}>
-  <div style={{fontSize:25,fontWeight:900,letterSpacing:5,color:C.orange}}>KONSEP KUNCI</div><div style={{fontSize:76,fontWeight:1000,margin:'18px 0'}}>INERSIA</div><div style={{fontSize:26,fontWeight:700}}>Benda cenderung mempertahankan keadaan geraknya</div>
- </div>;
- if(index===3) return <ForceDiagram frame={f}/>;
- if(index===4) return <StickPerson frame={f}/>;
- if(index===5) return <div style={{width:'90%',textAlign:'center',background:C.cream,borderRadius:32,padding:30,boxShadow:'0 18px 0 #D6CCBB',transform:`scale(${interpolate(f,[0,15],[.72,1],clamp)})`}}>
-  <div style={{fontSize:29,fontWeight:900,letterSpacing:3,color:C.muted}}>HUKUM I NEWTON</div><div style={{fontSize:100,fontWeight:1000,color:C.blue,textShadow:'5px 5px 0 #BDE8E4',margin:'15px 0'}}>ΣF = 0</div><div style={{fontSize:58,fontWeight:1000,color:C.orange}}>a = 0</div><div style={{fontSize:24,fontWeight:800,color:C.ink,marginTop:16}}>KECEPATAN TETAP</div>
- </div>;
- if(index===6||index===7) return <div style={{width:'100%',textAlign:'center'}}><div style={{height:400}}><Car frame={f} brake belt/></div><div style={{display:'inline-block',background:C.orange,color:C.cream,padding:'18px 24px',borderRadius:18,fontSize:32,fontWeight:1000,transform:`scale(${pop})`}}>PAKAI SABUK PENGAMAN!</div></div>;
- return <div style={{textAlign:'center',color:C.cream,transform:`scale(${1+Math.sin(f/8)*.04})`}}><div style={{fontSize:145,color:'#F6B942'}}>✦</div><div style={{fontSize:58,fontWeight:1000,letterSpacing:5}}>IPA KILAT</div><div style={{fontSize:28,color:'#B8C5D9',marginTop:16}}>FISIKA ADA DI SEKITAR KITA</div></div>;
-};
-
-export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=C.teal})=>{
+export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal})=>{
  const frame=useCurrentFrame();const {fps,durationInFrames}=useVideoConfig();
  const fallback:Scene={title:'HUKUM I NEWTON',subtitle:'Kenali sifat inersia',caption:'Benda mempertahankan keadaan geraknya jika resultan gaya nol.',visual:'INERSIA'};
  const list=scenes.length?scenes:[fallback];
@@ -84,34 +91,31 @@ export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=C.teal})=>{
  const idx=Math.min(list.length-1,Math.floor(frame/segment));
  const local=frame-idx*segment;
  const scene=list[idx];
- const enter=spring({frame:local,fps,config:{damping:15,stiffness:95}});
- const fade=interpolate(local,[0,6,segment-6,segment],[0,1,1,0],clamp);
- const zoom=interpolate(local,[0,14,segment*.65,segment],[1.13,1,1.055,1.02],clamp);
+ const intro=spring({frame:local,fps,config:{damping:15,stiffness:105}});
+ const zoom=interpolate(local,[0,segment*.4,segment],[1.08,1.18,1.02],clamp);
+ const pan=interpolate(local,[0,segment],[35,-35],clamp);
+ const fade=interpolate(local,[0,5,segment-5,segment],[0,1,1,0],clamp);
  const progress=frame/durationInFrames*100;
- const underline=interpolate(local,[4,20],[0,100],clamp);
- const wipeX=interpolate(local,[0,12,20],[0,115,125],clamp);
- const captionY=interpolate(local,[0,12],[36,0],clamp);
- const accentColor=accent||C.teal;
- return <AbsoluteFill style={{background:C.cream,color:C.ink,fontFamily:'Arial,sans-serif',padding:58,justifyContent:'space-between',overflow:'hidden'}}>
-  <div style={{position:'absolute',top:-110,right:-100,width:330,height:330,borderRadius:'50%',background:C.teal,opacity:.12,transform:`scale(${1+Math.sin(frame/14)*.06})`}}/>
-  <div style={{position:'absolute',bottom:230,left:-120,width:270,height:270,borderRadius:'50%',background:C.orange,opacity:.09}}/>
-  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',position:'relative',zIndex:1}}>
-   <div style={{fontSize:28,fontWeight:1000,letterSpacing:4,color:C.teal}}>IPA KILAT</div><div style={{fontSize:20,fontWeight:900,color:C.muted}}>FISIKA SMA • 01</div>
+ const headline=scene.title||title;
+ return <AbsoluteFill style={{background:idx===8?ink:cream,color:ink,fontFamily:'Arial,sans-serif',overflow:'hidden'}}>
+  <AbsoluteFill style={{transform:`scale(${zoom}) translateX(${pan}px)`,transformOrigin:'center center'}}>
+   <SceneArt index={idx} f={local}/>
+  </AbsoluteFill>
+  <div style={{position:'absolute',top:52,left:58,right:58,display:'flex',justifyContent:'space-between',alignItems:'center',zIndex:3}}>
+   <div style={{...txt(26,idx===8?cream:teal,1000),letterSpacing:4}}>IPA KILAT</div>
+   <div style={{...txt(20,idx===8?cream:ink,900),letterSpacing:2}}>FISIKA SMA</div>
   </div>
-  <div style={{height:10,background:'#D8D2C6',borderRadius:10,overflow:'hidden',position:'relative',zIndex:1}}><div style={{height:'100%',width:progress+'%',background:C.orange,borderRadius:10}}/></div>
-  <div style={{textAlign:'center',opacity:fade,transform:`translateY(${(1-enter)*26}px) scale(${interpolate(local,[0,14],[.92,1],clamp)})`,position:'relative',zIndex:1}}>
-   <div style={{fontSize:22,color:C.orange,fontWeight:1000,letterSpacing:4,marginBottom:17}}>TRIK FISIKA SMA</div>
-   <div style={{fontSize:62,fontWeight:1000,lineHeight:1.02,letterSpacing:-2}}>{scene.title||title}</div>
-   <div style={{height:8,width:underline+'%',maxWidth:440,background:C.orange,borderRadius:10,margin:'13px auto 0'}}/>
-   <div style={{fontSize:30,color:'#526174',fontWeight:750,marginTop:19,lineHeight:1.2}}>{scene.subtitle}</div>
+  <div style={{position:'absolute',top:118,left:58,right:58,zIndex:3,opacity:fade}}>
+   <KineticText frame={local} size={idx===0?68:56} color={idx===8?cream:ink}>{headline}</KineticText>
+   <div style={{marginTop:16,maxWidth:860,...txt(30,idx===8?cream:ink,750),opacity:.82,transform:`translateY(${(1-intro)*18}px)`}}>{scene.subtitle}</div>
   </div>
-  <div style={{height:590,display:'flex',alignItems:'center',justifyContent:'center',opacity:fade,transform:`scale(${zoom}) translateY(${Math.sin(local/8)*4}px)`,position:'relative',zIndex:1}}>
-   <Visual scene={scene} index={idx}/>
+  <div style={{position:'absolute',left:58,right:58,bottom:112,zIndex:3,opacity:fade,transform:`translateY(${interpolate(local,[0,12],[24,0],clamp)}px)`}}>
+   <div style={{display:'inline-block',background:accent||orange,width:interpolate(local,[0,18],[0,120],clamp),height:9,borderRadius:8,marginBottom:18}}/>
+   <div style={{...txt(29,idx===8?cream:ink,800),maxWidth:900,textShadow:idx===8?'none':'0 2px 0 rgba(255,255,255,.45)'}}>{scene.caption}</div>
   </div>
-  <div style={{background:C.ink,color:C.cream,borderRadius:24,padding:'27px 30px',fontSize:27,fontWeight:700,lineHeight:1.25,opacity:fade,boxShadow:'0 10px 0 #C8C0B1',transform:`translateY(${captionY}px)`,position:'relative',zIndex:1}}>
-   <div style={{position:'absolute',left:0,top:0,bottom:0,width:9,background:C.orange,borderRadius:'24px 0 0 24px'}}/>{scene.caption}
+  <div style={{position:'absolute',bottom:48,left:58,right:58,height:7,background:idx===8?'#526174':'#D6CCBB',borderRadius:8,zIndex:4,overflow:'hidden'}}>
+   <div style={{height:'100%',width:progress+'%',background:orange}}/>
   </div>
-  <div style={{display:'flex',justifyContent:'space-between',fontSize:17,color:C.muted,fontWeight:900,letterSpacing:1,position:'relative',zIndex:1}}><span>{title.toUpperCase()}</span><span>{String(idx+1).padStart(2,'0')} / {String(list.length).padStart(2,'0')}</span></div>
-  <div style={{position:'absolute',inset:0,pointerEvents:'none',zIndex:5,clipPath:`polygon(0 0, ${wipeX}% 0, ${wipeX-16}% 100%, 0 100%)`,background:accentColor,opacity:.9}}/>
+  <div style={{position:'absolute',inset:0,zIndex:2,pointerEvents:'none',background:idx===8?'linear-gradient(180deg,rgba(16,36,59,.05),rgba(16,36,59,.35))':'linear-gradient(180deg,rgba(245,240,230,.12),rgba(245,240,230,0) 55%,rgba(245,240,230,.2))'}}/>
  </AbsoluteFill>;
 };
