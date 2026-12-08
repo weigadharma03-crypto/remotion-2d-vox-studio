@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill,interpolate,spring,useCurrentFrame,useVideoConfig} from 'remotion';
 
 export type Scene={title:string;subtitle:string;caption:string;visual:string};
-export type VideoProps={title:string;scenes:Scene[];accent:string;theme?:'newton'|'sunset'};
+export type VideoProps={title:string;scenes:Scene[];accent:string;theme?:'newton'|'sunset'|'flight'};
 
 const ink='#10243B',cream='#F5F0E6',teal='#25B8AE',orange='#F26B4F',blue='#3478C8',pale='#BDE8E4';
 const clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
@@ -63,6 +63,53 @@ const SunsetArt:React.FC<{index:number;f:number}> = ({index,f})=>{
   {index===5?<g><path d="M120 240L520 400M960 240L560 400" stroke="#3478C8" strokeWidth="15" strokeLinecap="round" opacity=".3"/><path d="M120 570L520 410M960 570L560 410" stroke="#F26B4F" strokeWidth="22" strokeLinecap="round"/><text x="540" y="170" textAnchor="middle" fill="#10243B" fontSize="54" fontWeight="1000">CAHAYA MERAH LEBIH BANYAK LOLOS</text></g>:null}
   {index===6||index===7?<g><path d="M0 650Q250 520 500 650T1080 640V850H0Z" fill="#263D59"/><path d="M0 700Q250 600 520 700T1080 690V850H0Z" fill="#10243B"/><path d="M130 580Q540 420 950 580" fill="none" stroke="#FFF0C2" strokeWidth="10" opacity=".7"/><circle cx="540" cy="500" r="90" fill="#F26B4F"/><path d="M540 390V280M440 420L350 350M640 420L730 350" stroke="#F26B4F" strokeWidth="12" strokeLinecap="round"/></g>:null}
   {index===8?<g><circle cx="540" cy="390" r={interpolate(f,[0,60],[100,300],clamp)} fill="none" stroke="#F26B4F" strokeWidth="18"/><text x="540" y="410" textAnchor="middle" fill="#FFF9F0" fontSize="115" fontWeight="1000">IPA KILAT</text><text x="540" y="520" textAnchor="middle" fill="#FFF0C2" fontSize="42" fontWeight="900">SAINS DI SEKITAR KITA</text></g>:null}
+ </svg>;
+};
+const FlightArt:React.FC<{index:number;f:number}> = ({index,f})=>{
+ const planeX=interpolate(f,[0,35,85,149],[-180,80,280,520],clamp);
+ const bob=Math.sin(f/9)*12;
+ const ink='#263B35',paper='#F3E7CF',rust='#C85B3C',gold='#E6B64D',sage='#78917A',sky='#B8CFCE';
+ return <svg viewBox="0 0 1080 850" width="100%" height="100%">
+  <defs><pattern id="papergrain" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M4 9l5-2m13 21 7-3M30 7l3 1" stroke={ink} strokeWidth="2" opacity=".12"/></pattern></defs>
+  <rect width="1080" height="850" fill={index===8?ink:paper}/>
+  <rect width="1080" height="850" fill="url(#papergrain)"/>
+  {index===0||index===1?<g>
+   <path d="M0 610Q180 540 360 610T720 610T1080 610V850H0Z" fill={sage} opacity=".55"/>
+   <path d="M-40 500Q180 430 360 500T760 500T1120 500" fill="none" stroke={sky} strokeWidth="10" strokeDasharray="20 22"/>
+   <g transform={`translate(${planeX} ${330+bob}) rotate(-5 300 180)`}>
+    <path d="M70 180Q210 140 390 165L500 190 390 215Q210 235 70 195Z" fill={paper} stroke={ink} strokeWidth="12"/>
+    <path d="M240 170L330 50 365 55 325 180M250 205L350 300 380 292 325 195" fill={rust} stroke={ink} strokeWidth="10"/>
+    <path d="M105 175L60 115 95 110 175 170" fill={gold} stroke={ink} strokeWidth="9"/>
+    <circle cx="195" cy="184" r="10" fill={ink}/><circle cx="230" cy="184" r="10" fill={ink}/>
+    <path d="M490 190h65" stroke={rust} strokeWidth="12" strokeLinecap="round"/>
+   </g>
+   <text x="540" y="740" textAnchor="middle" fill={ink} fontSize="38" fontWeight="900">GAYA ANGKAT • LIFT</text>
+  </g>:null}
+  {index===2||index===3?<g>
+   <path d="M80 440Q270 260 500 360T1000 330" fill="none" stroke={sage} strokeWidth="5" strokeDasharray="12 16"/>
+   <path d="M110 270Q320 100 550 250T990 220" fill="none" stroke={rust} strokeWidth="12" strokeLinecap="round"/>
+   <path d="M110 590Q320 720 550 580T990 620" fill="none" stroke={gold} strokeWidth="12" strokeLinecap="round"/>
+   <g transform="translate(300 370) rotate(-7)"><path d="M0 60Q210 0 500 70L580 100 500 130Q210 175 0 90Z" fill={paper} stroke={ink} strokeWidth="12"/><path d="M200 65L330 -55 370 -50 310 80" fill={rust} stroke={ink} strokeWidth="10"/></g>
+   <path d="M500 230V90m-25 30 25-30 25 30" stroke={rust} strokeWidth="18" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+   <path d="M600 570V720m-25-30 25 30 25-30" stroke={gold} strokeWidth="18" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+   <text x="540" y="790" textAnchor="middle" fill={ink} fontSize="34" fontWeight="900">ALIRAN UDARA DISEKITAR SAYAP</text>
+  </g>:null}
+  {index===4||index===5?<g>
+   <path d="M80 410Q270 280 520 410T1000 400" fill="none" stroke={sage} strokeWidth="8" strokeDasharray="18 14"/>
+   <path d="M80 480Q270 610 520 480T1000 490" fill="none" stroke={rust} strokeWidth="8" strokeDasharray="18 14"/>
+   <g transform="translate(270 360)"><path d="M0 90Q250 5 560 85L620 115 560 145Q250 200 0 110Z" fill={gold} stroke={ink} strokeWidth="12"/><path d="M250 75L390 -55 430 -50 365 95" fill={rust} stroke={ink} strokeWidth="10"/></g>
+   <path d="M540 210V80m-28 34 28-34 28 34" stroke={rust} strokeWidth="18" fill="none" strokeLinecap="round"/>
+   <path d="M540 610V760m-28-34 28 34 28-34" stroke={gold} strokeWidth="18" fill="none" strokeLinecap="round"/>
+   <text x="540" y="790" textAnchor="middle" fill={ink} fontSize="38" fontWeight="1000">LIFT MELAWAN BERAT</text>
+  </g>:null}
+  {index===6||index===7?<g>
+   <circle cx="540" cy="400" r="230" fill={sky} stroke={ink} strokeWidth="10"/>
+   <path d="M330 470Q520 280 740 440" fill="none" stroke={sage} strokeWidth="28" strokeLinecap="round"/>
+   <path d="M260 360L820 360" stroke={rust} strokeWidth="12" strokeDasharray="18 14"/>
+   <g transform="translate(300 360)"><path d="M0 50Q200 0 470 40L540 70 470 100Q200 145 0 70Z" fill={paper} stroke={ink} strokeWidth="12"/><path d="M220 40L330 -70 370 -65 320 55" fill={gold} stroke={ink} strokeWidth="10"/></g>
+   <text x="540" y="730" textAnchor="middle" fill={ink} fontSize="38" fontWeight="900">NEWTON + BERNOULLI</text>
+  </g>:null}
+  {index===8?<g><circle cx="540" cy="390" r={interpolate(f,[0,60],[100,300],clamp)} fill="none" stroke={gold} strokeWidth="18"/><text x="540" y="410" textAnchor="middle" fill={paper} fontSize="112" fontWeight="1000">IPA KILAT</text><text x="540" y="520" textAnchor="middle" fill={gold} fontSize="42" fontWeight="900">SAINS DI SEKITAR KITA</text></g>:null}
  </svg>;
 };
 const SceneArt:React.FC<{index:number;f:number}> = ({index,f})=>{
@@ -135,7 +182,7 @@ export const VoxExplainer:React.FC<VideoProps>=({title,scenes,accent=teal,theme=
  const headline=scene.title||title;
  return <AbsoluteFill style={{background:idx===8?ink:cream,color:ink,fontFamily:'Arial,sans-serif',overflow:'hidden'}}>
   <AbsoluteFill style={{transform:`scale(${zoom}) translateX(${pan}px)`,transformOrigin:'center center'}}>
-   {theme==='sunset'?<SunsetArt index={idx} f={local}/>:<SceneArt index={idx} f={local}/>}
+   {theme==='sunset'?<SunsetArt index={idx} f={local}/>:theme==='flight'?<FlightArt index={idx} f={local}/>:<SceneArt index={idx} f={local}/ >}
   </AbsoluteFill>
   <div style={{position:'absolute',top:92,right:58,zIndex:4,display:'flex',alignItems:'center',gap:9,opacity:.85}}>
    <div style={{width:34,height:4,background:idx===8?orange:teal,borderRadius:8}}/>
