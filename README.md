@@ -27,3 +27,6 @@ npm run dev
 - File hasil render dibuat sebagai Blob lokal. Simpan MP4 ke perangkat setelah selesai.
 - Fitur server-side rendering lama tetap tersedia pada `server.mjs`, tetapi tidak digunakan oleh mode gratis browser.
 - Komposisi saat ini memakai SVG dan elemen HTML/CSS yang didukung renderer; elemen web tertentu mungkin tidak kompatibel dengan client-side rendering.
+
+
+Deployment trigger: browser renderer build validated successfully.
