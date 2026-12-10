@@ -10,18 +10,17 @@ Studio video edukasi untuk format 9:16 dan 16:9, dibangun dengan React dan Remot
 - Safari memerlukan versi 26 atau lebih baru; Chrome 94+ dan Firefox 130+ juga didukung.
 - Untuk iPhone, buka studio di Safari. Rendering video tetap memakai memori dan kemampuan perangkat; jika gagal, coba durasi atau resolusi lebih rendah.
 
+## Hosting gratis dengan GitHub Pages
+1. Buka repository → **Settings → Pages**.
+2. Pada **Build and deployment → Source**, pilih **GitHub Actions**.
+3. Workflow membangun dan menerbitkan studio dari branch `feature/free-browser-render`.
+4. Setelah workflow berhasil, alamat studio: `https://weigadharma03-crypto.github.io/remotion-2d-vox-studio/`.
+
 ## Jalankan lokal
 ```bash
 npm install
 npm run dev
 ```
-
-## Build untuk hosting statis
-```bash
-npm install
-npm run build
-```
-Publikasikan folder `dist` sebagai static site. Aplikasi tidak membutuhkan backend untuk fungsi render MP4 di browser.
 
 ## Catatan
 - Rendering di browser dapat membuat perangkat panas atau lambat, terutama untuk video panjang atau resolusi tinggi.
